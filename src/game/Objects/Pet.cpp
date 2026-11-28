@@ -1339,7 +1339,7 @@ bool Pet::InitStatsForLevel(uint32 petlevel, Unit const* owner)
         else
             scale = cFamily->minScale + float(GetLevel() - cFamily->minScaleLevel) / cFamily->maxScaleLevel * (cFamily->maxScale - cFamily->minScale);
 
-        if (cinfo->entry == 3237) // codestothestars - smaller Wooly Kodo
+        if (cinfo->entry == 3237 || cinfo->entry == 10430) // codestothestars - smaller pets
             scale *= .75;
         
         SetObjectScale(scale);
