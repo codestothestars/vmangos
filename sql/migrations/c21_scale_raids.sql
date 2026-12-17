@@ -15,6 +15,9 @@ UPDATE spell_template SET attributesEx4 = attributesEx4 | 0x001 WHERE entry IN (
   5384  -- Feign Death
 );
 
+-- Spells have lower cooldowns when they are needed more frequently in small groups
+UPDATE spell_template SET recoveryTime = 10000 WHERE entry = 19801; -- Tranquilizing Shot
+
 -- Multi-target spells are more useful for AoE-heavy situations
 UPDATE spell_template
 SET effectChainTarget1 = 5 -- was 3
@@ -35,3 +38,6 @@ SET
   effectBasePoints1 = 158, -- was 79
   manaCost = 1469 -- was 490
 WHERE build IN (4449, 5302) AND entry = 14295;
+
+-- Panic duration is halved (used by Magmadar).
+UPDATE spell_template SET durationIndex = 35 WHERE entry = 19408;
