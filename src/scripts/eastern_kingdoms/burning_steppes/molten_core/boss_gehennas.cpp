@@ -40,6 +40,7 @@ struct boss_gehennasAI : public ScriptedAI
         Reset();
     }
 
+    float m_playerScale = ((float)sWorld.getConfig(CONFIG_UINT32_CODESTOTHESTARS_SCALE_PLAYERS)) / 40.0f;
     uint32 m_uiGehennasCurseTimer;
     uint32 m_uiRainOfFireTimer;
     uint32 m_uiShadowBoltRandomTimer;
@@ -51,7 +52,7 @@ struct boss_gehennasAI : public ScriptedAI
     {
         m_uiGehennasCurseTimer = urand(5 * IN_MILLISECONDS, 10 * IN_MILLISECONDS);
         m_uiRainOfFireTimer = urand(6 * IN_MILLISECONDS, 12 * IN_MILLISECONDS);
-        m_uiShadowBoltRandomTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
+        m_uiShadowBoltRandomTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS) / m_playerScale;
         m_uiShadowBoltTargetTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
 
         if (m_pInstance && m_creature->IsAlive())
@@ -97,8 +98,16 @@ struct boss_gehennasAI : public ScriptedAI
         // Shadow Bolt (random)
         if (m_uiShadowBoltRandomTimer < uiDiff)
         {
-            if (DoCastSpellIfCan(m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0), SPELL_SHADOW_BOLT_RANDOM) == CAST_OK)
-                m_uiShadowBoltRandomTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
+            if (
+                DoCastSpellIfCan(
+                    m_creature->SelectAttackingTarget(
+                        ATTACKING_TARGET_RANDOM,
+                        urand(1, 40) <= sWorld.getConfig(CONFIG_UINT32_CODESTOTHESTARS_SCALE_PLAYERS) ? 0 : 1
+                    ),
+                    SPELL_SHADOW_BOLT_RANDOM
+                ) == CAST_OK
+            )
+                m_uiShadowBoltRandomTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS) / m_playerScale;
         }
         else
             m_uiShadowBoltRandomTimer -= uiDiff;
