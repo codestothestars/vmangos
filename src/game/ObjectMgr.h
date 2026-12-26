@@ -888,6 +888,8 @@ class ObjectMgr
         }
         void CorrectCreatureDisplayIds(uint32, uint32&);
 
+        std::map<uint32, CreatureHealthScale> GetCreatureTankHealthScale(uint32 entry);
+
         void LoadCreatures(bool reload = false);
         void LoadCreatureAddons();
         void LoadCreatureDisplayInfoAddon();
@@ -1535,7 +1537,7 @@ class ObjectMgr
 
     private:
         void LoadGameObjectInfo(Field* result);
-        void LoadCreatureInfo(Field* result);
+        void LoadCreatureInfo(Field* result, std::map<uint32, CreatureHealthScale> tankScaleResult);
         void LoadCreatureAddons(SQLStorage& creatureaddons, char const* entryName, char const* comment);
         void LoadQuestRelationsHelper(QuestRelationsMap& map, char const* table);
         void LoadVendors(char const* tableName, bool isTemplates);

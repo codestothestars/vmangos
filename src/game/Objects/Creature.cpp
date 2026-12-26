@@ -20,6 +20,7 @@
  */
 
 #include "Creature.h"
+#include "Conditions.h"
 #include "Database/DatabaseEnv.h"
 #include "WorldPacket.h"
 #include "World.h"
@@ -1785,12 +1786,25 @@ void Creature::InitStatsForLevel(float percentHealth, float percentMana)
 
 float Creature::_GetHealthMod(int32 rank)
 {
-    if (IsInDungeonMap())
-        return sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_DUNGEON_HP);
-    else if (IsInRaid10Map())
-        return sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_RAID10_HP);
-    else if (IsInRaid40Map())
-        return sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_RAID40_HP);
+    if (IsInDungeonMap() || IsInRaid10Map() || IsInRaid40Map())
+    {
+        float multiplier;
+
+        if (IsInDungeonMap())
+            multiplier = sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_DUNGEON_HP);
+        else if (IsInRaid10Map())
+            multiplier = sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_RAID10_HP);
+        else if (IsInRaid40Map())
+            multiplier = sWorld.getConfig(CONFIG_FLOAT_CODESTOTHESTARS_RATE_CREATURE_RAID40_HP);
+
+        auto tankHealthScale =
+            m_creatureInfo->tankHealthScale.find(sWorld.getConfig(CONFIG_UINT32_CODESTOTHESTARS_SCALE_RAID40_TANKS));
+
+        if (tankHealthScale != m_creatureInfo->tankHealthScale.end())
+            multiplier *= tankHealthScale->second.multiplier;
+
+        return multiplier;
+    }
 
     switch (rank)                                           // define rates for each elite rank
     {
@@ -1888,6 +1902,10 @@ bool Creature::LoadFromDB(uint32 guidlow, Map* map, bool force)
     // Creature can be loaded already in map if grid has been unloaded while creature walk to another grid
     if (map->GetCreature(fullGuid))
         return false;
+
+    if (
+        data->condition_id && !IsConditionSatisfied(data->condition_id, nullptr, map, nullptr, CONDITION_FROM_MAP_EVENT)
+    ) return false;
 
     CreatureCreatePos pos(map, data->position.x, data->position.y, data->position.z, data->position.o);
     SetHomePosition(data->position.x, data->position.y, data->position.z, data->position.o);

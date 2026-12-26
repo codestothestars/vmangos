@@ -260,6 +260,9 @@ enum ConditionType
     CONDITION_AREA_EXPLORED         = 59,                   // Checks if the player has explored the specified area.
                                                             // Requirement: Player Target
                                                             // Value1: area_id
+    CONDITION_CONFIG_UINT32         = 60,                   // Checks a uint32 config value
+                                                            // Value1: index
+                                                            // Value2: value
 };
 
 enum ConditionFlags

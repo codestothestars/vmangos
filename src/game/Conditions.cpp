@@ -669,6 +669,10 @@ bool inline ConditionEntry::Evaluate(WorldObject const* target, Map const* map, 
             uint32 currFields = target->GetUInt32Value(PLAYER_EXPLORED_ZONES_1 + offset);
             return (currFields & val) != 0;
         }
+        case CONDITION_CONFIG_UINT32:
+        {
+            return sWorld.getConfig((eConfigUInt32Values)m_value1) == m_value2;
+        }
     }
     return false;
 }
@@ -1333,6 +1337,12 @@ bool ConditionEntry::IsValid()
                     return false;
                 }
             }
+            break;
+        }
+        case CONDITION_CONFIG_UINT32:
+        {
+            if (m_value1 >= CONFIG_UINT32_VALUE_COUNT)
+                sLog.Out(LOG_DBERROR, LOG_LVL_MINIMAL, "CONDITION_CONFIG_UINT32 (entry %u, type %d) uses non-existent uint32 config index %u (max is %u), skipped", m_entry, m_condition, m_value1, CONFIG_UINT32_VALUE_COUNT - 1);
             break;
         }
         case CONDITION_NONE:

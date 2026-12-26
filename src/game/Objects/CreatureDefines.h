@@ -230,6 +230,12 @@ typedef std::vector<CreatureSpellsEntry> CreatureSpellsList;
 #define DEFAULT_NPC_WALK_SPEED_RATE 1.0f
 #define DEFAULT_NPC_RUN_SPEED_RATE 1.14286f
 
+struct CreatureHealthScale
+{
+    uint32 key = 0;
+    float multiplier = 0;
+};
+
 // from `creature_template` table
 struct CreatureInfo
 {
@@ -299,6 +305,7 @@ struct CreatureInfo
     uint32  static_flags2 = 0;
     uint32  flags_extra = 0;
     uint32  script_id = 0;
+    std::map<uint32, CreatureHealthScale> tankHealthScale;
 
     // helpers
     static HighGuid GetHighGuid()
@@ -382,6 +389,7 @@ struct CreatureData
     uint8 movement_type = 0;
     uint32 spawn_flags = 0;
     float visibility_mod = 0.0f;
+    uint32 condition_id = 0;
 
     // non db field
     uint32 instanciatedContinentInstanceId;

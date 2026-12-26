@@ -1196,7 +1196,10 @@ void ObjectMgr::LoadCreatureTemplates()
     do
     {
         Field* fields = result->Fetch();
-        LoadCreatureInfo(fields);
+
+        auto tankHealthScale = GetCreatureTankHealthScale(fields[0].GetUInt32());
+
+        LoadCreatureInfo(fields, tankHealthScale);
 
     } while (result->NextRow());
 
@@ -1212,10 +1215,12 @@ void ObjectMgr::LoadCreatureTemplate(uint32 entry)
     if (!result)
         return;
 
+    auto tankHealthScale = GetCreatureTankHealthScale(entry);
+
     do
     {
         Field* fields = result->Fetch();
-        LoadCreatureInfo(fields);
+        LoadCreatureInfo(fields, tankHealthScale);
 
     } while (result->NextRow());
 
@@ -1223,7 +1228,7 @@ void ObjectMgr::LoadCreatureTemplate(uint32 entry)
     sLog.Out(LOG_BASIC, LOG_LVL_MINIMAL, "");
 }
 
-void ObjectMgr::LoadCreatureInfo(Field* fields)
+void ObjectMgr::LoadCreatureInfo(Field* fields, std::map<uint32, CreatureHealthScale> tankHealthScale)
 {
     uint32 entry = fields[0].GetUInt32();
     std::unique_ptr<CreatureInfo>& pInfo = m_creatureInfoMap[entry];
@@ -1309,6 +1314,7 @@ void ObjectMgr::LoadCreatureInfo(Field* fields)
     pInfo->static_flags2 = fields[75].GetUInt32();
     pInfo->flags_extra = fields[76].GetUInt32();
     pInfo->script_id = sScriptMgr.GetScriptId(fields[77].GetString());
+    pInfo->tankHealthScale = tankHealthScale;
     CheckCreatureTemplate(pInfo.get());
 }
 
@@ -1353,6 +1359,28 @@ void ObjectMgr::CorrectCreatureDisplayIds(uint32 entry, uint32& displayId)
             displayId = 15388;
     }
 #endif
+}
+
+std::map<uint32, CreatureHealthScale> ObjectMgr::GetCreatureTankHealthScale(uint32 entry)
+{
+    //                                                                         0             1
+    std::unique_ptr<QueryResult> tankScaleResult(WorldDatabase.PQuery("SELECT `tank_count`, `multiplier` FROM `creature_template_tank_health_scale` t1 WHERE `entry` = %u AND `patch` = (SELECT MAX(`patch`) FROM `creature_template` t2 WHERE t1.`entry` = t2.`entry` && `patch` <= %u)", entry, sWorld.GetWowPatch()));
+    
+    std::map<uint32, CreatureHealthScale> tankHealthScale;
+    
+    if (tankScaleResult)
+        do
+        {
+            Field* tankScaleFields = tankScaleResult->Fetch();
+    
+            CreatureHealthScale healthScale;
+            healthScale.key = tankScaleFields[0].GetUInt32();
+            healthScale.multiplier = tankScaleFields[0].GetFloat();
+    
+            tankHealthScale.emplace(healthScale.key, healthScale);
+        } while (tankScaleResult->NextRow());
+
+    return tankHealthScale;
 }
 
 template <class T>
@@ -2300,11 +2328,14 @@ void ObjectMgr::LoadCreatures(bool reload)
     //                      14                15              16               17
                           "`health_percent`, `mana_percent`, `movement_type`, `event`,"
     //                                      18                                     19            20             21                           22                      23
-                          "`pool_creature`.`pool_entry`, `pool_creature_template`.`pool_entry`, `spawn_flags`, `visibility_mod`, `creature`.`patch_min`, `creature`.`patch_max`  "
+                          "`pool_creature`.`pool_entry`, `pool_creature_template`.`pool_entry`, `spawn_flags`, `visibility_mod`, `creature`.`patch_min`, `creature`.`patch_max`, "
+    //                                                 24
+                          "`creature_codestothestars`.`condition_id` "
                           "FROM `creature` "
                           "LEFT OUTER JOIN `game_event_creature` ON `creature`.`guid` = `game_event_creature`.`guid` "
                           "LEFT OUTER JOIN `pool_creature` ON `creature`.`guid` = `pool_creature`.`guid` "
-                          "LEFT OUTER JOIN `pool_creature_template` ON `creature`.`id` = `pool_creature_template`.`id`"));
+                          "LEFT OUTER JOIN `pool_creature_template` ON `creature`.`id` = `pool_creature_template`.`id` "
+                          "LEFT OUTER JOIN `creature_codestothestars` ON `creature`.`guid` = `creature_codestothestars`.`guid`"));
 
     if (!result)
     {
@@ -2422,6 +2453,7 @@ void ObjectMgr::LoadCreatures(bool reload)
         data.spawn_flags        = spawnFlags;
         data.visibility_mod     = fields[21].GetFloat();
         data.instanciatedContinentInstanceId = sMapMgr.GetContinentInstanceId(data.position.mapId, data.position.x, data.position.y);
+        data.condition_id       = fields[24].GetUInt32();
         int16 gameEvent         = fields[17].GetInt16();
         int16 GuidPoolId        = fields[18].GetInt16();
         int16 EntryPoolId       = fields[19].GetInt16();
