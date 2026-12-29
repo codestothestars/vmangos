@@ -50,10 +50,10 @@ struct boss_gehennasAI : public ScriptedAI
 
     void Reset() override
     {
-        m_uiGehennasCurseTimer = urand(5 * IN_MILLISECONDS, 10 * IN_MILLISECONDS);
-        m_uiRainOfFireTimer = urand(6 * IN_MILLISECONDS, 12 * IN_MILLISECONDS);
+        m_uiGehennasCurseTimer = urand(10 * IN_MILLISECONDS, 12 * IN_MILLISECONDS);
+        m_uiRainOfFireTimer = urand(7 * IN_MILLISECONDS, 12 * IN_MILLISECONDS);
         m_uiShadowBoltRandomTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS) / m_playerScale;
-        m_uiShadowBoltTargetTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
+        m_uiShadowBoltTargetTimer = urand(2 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
 
         if (m_pInstance && m_creature->IsAlive())
             m_pInstance->SetData(TYPE_GEHENNAS, NOT_STARTED);
@@ -90,7 +90,7 @@ struct boss_gehennasAI : public ScriptedAI
         if (m_uiGehennasCurseTimer < uiDiff)
         {
             if (DoCastSpellIfCan(m_creature, SPELL_GEHENNAS_CURSE) == CAST_OK)
-                m_uiGehennasCurseTimer = urand(25 * IN_MILLISECONDS, 30 * IN_MILLISECONDS);
+                m_uiGehennasCurseTimer = urand(28 * IN_MILLISECONDS, 30 * IN_MILLISECONDS);
         }
         else
             m_uiGehennasCurseTimer -= uiDiff;
@@ -116,7 +116,7 @@ struct boss_gehennasAI : public ScriptedAI
         if (m_uiShadowBoltTargetTimer < uiDiff)
         {
             if (DoCastSpellIfCan(m_creature->GetVictim(), SPELL_SHADOW_BOLT_TARGET) == CAST_OK)
-                m_uiShadowBoltTargetTimer = urand(3 * IN_MILLISECONDS, 6 * IN_MILLISECONDS);
+                m_uiShadowBoltTargetTimer = urand(5 * IN_MILLISECONDS, 12 * IN_MILLISECONDS);
         }
         else
             m_uiShadowBoltTargetTimer -= uiDiff;
