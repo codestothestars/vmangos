@@ -3558,7 +3558,16 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
     holder->_AddSpellAuraHolder();
 
     if (holder->GetId() == 8)
-        AddSpellAuraHolder(CreateSpellAuraHolder(holder->GetSpellProto(), this, holder->GetCaster(), holder->GetRealCaster()));
+    {
+        auto chainSpell = sSpellMgr.GetSpellEntry(9);
+        auto chainHolder = CreateSpellAuraHolder(chainSpell, holder->GetTarget(), holder->GetCaster(), holder->GetRealCaster());
+        for (uint8 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            if (chainSpell->GetEffectApplyAuraNameByIndex(SpellEffectIndex(i)))
+                chainHolder->AddAura(CreateAura(chainSpell, SpellEffectIndex(i), nullptr, chainHolder, chainHolder->GetTarget()), SpellEffectIndex(i));
+        }
+        AddSpellAuraHolder(chainHolder);
+    }
 
     return true;
 }
